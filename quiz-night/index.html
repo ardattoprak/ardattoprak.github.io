@@ -403,10 +403,13 @@ function gate(text, ms) {
     let timer;
     const go = () => { clearTimeout(timer); step = null; next.disabled = true; next.classList.remove("going"); resolve(); };
     step = { go, arm() { clearTimeout(timer); next.classList.remove("going"); if (!auto) return; void next.offsetWidth; next.style.setProperty("--ms", ms + "ms"); next.classList.add("going"); timer = setTimeout(go, ms); } };
-    next.firstElementChild.textContent = text; next.disabled = false; step.arm();
+    next.firstElementChild.textContent = text; next.disabled = false; settle(500); step.arm();
   });
 }
-next.addEventListener("click", () => step?.go());
+// A click meant for the previous step must not skip the one that has just appeared.
+let hold = 0;
+const settle = (ms) => { hold = performance.now() + ms; };
+next.addEventListener("click", () => { if (performance.now() > hold) step?.go(); });
 autoBtn.addEventListener("click", () => {
   auto = !auto; autoBtn.setAttribute("aria-checked", auto);
   $("autotext").textContent = auto ? "Oyun kendi ilerliyor" : "Her adımı sen geçiyorsun";
@@ -532,7 +535,7 @@ function podium() {
   show.innerHTML = `<h3 class="big">Kazananlar</h3><div class="podium">${col(top[1], .5)}${col(top[0], 1.1)}${col(top[2], 0)}</div>`;
   player.innerHTML = `<div class="mid"><div class="count pop">${rank}.</div><h3>${rank === 1 ? "Kazandın!" : rank <= 3 ? "Podyumdasın!" : "Bir dahaki tura!"}</h3><p>${num(score.me)} puan topladın. Gerçek oyunda soruları arkadaşın hazırlar.</p><button type="button" class="btn" id="again">Tekrar oyna</button></div>`;
   $("again").addEventListener("click", lobby);
-  next.firstElementChild.textContent = "Yeni oyun"; next.disabled = false; step = { go: lobby, arm() {} };
+  next.firstElementChild.textContent = "Yeni oyun"; next.disabled = false; settle(2000); step = { go: lobby, arm() {} };
   say(`Oyun bitti. ${rank}. oldun, ${num(score.me)} puan.`);
   setTimeout(confetti, calm ? 0 : 1500);
 }
