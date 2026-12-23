@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://ardattoprak.github.io/quiz-night/">
 <meta property="og:title" content="Quiz Night · Arkadaşlarla canlı bilgi yarışması">
 <meta property="og:description" content="Herkes kendi ekranından katılır, soru herkese aynı anda gelir, hızlı ve doğru cevap daha çok puan getirir.">
-<meta property="og:image" content="https://ardattoprak.github.io/quiz-night/img/og.jpg">
+<meta property="og:image" content="https://ardattoprak.github.io/quiz-night/img/og.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -22,165 +22,586 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Caveat+Brush&family=Nunito:wght@400;700;800&family=Permanent+Marker&display=swap">
 <style>
 :root {
-  --ink: #1e1426; --soft: #5d5368; --paper: #fff; --wash: #f6f3f9; --line: #e4dcec;
-  --door: #6b3fa0; --door-deep: #46236c; --frame: #f4c430; --frame-dark: #c99a14;
-  --red: #e4312b; --yellow: #f4c430; --blue: #2e76d2; --green: #2f9e44;
+  --ink: #1e1426; --soft: #62576e; --paper: #fff; --wash: #f4f0f9; --line: #ddd3e8;
+  --wall: #54298d; --wall-deep: #3b1a68; --on-wall: #fff; --on-wall-soft: #dccdf0;
+  --frame: #f4c430; --frame-dark: #c99a14;
+  --red: #e4312b; --blue: #2e76d2; --gold: #d99700; --green: #2f9e44;
   --marker: "Permanent Marker", "Caveat Brush", cursive;
   --narrow: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --spring: cubic-bezier(.2, 1.3, .4, 1);
   color-scheme: light;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.6 Nunito, system-ui, sans-serif; overflow-x: clip; }
 img { display: block; max-width: 100%; height: auto; }
-a { color: var(--door); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+h2 { font: 700 clamp(38px, 5.2vw, 64px)/1 var(--narrow); text-wrap: balance; }
+p { max-width: 56ch; text-wrap: pretty; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-.wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
-h1, h2, h3 { margin: 0; text-wrap: balance; }
-h2 { font: 700 clamp(34px, 5vw, 54px)/1.05 var(--narrow); }
-h3 { font: 700 25px/1.2 var(--narrow); }
-p { margin: 0; max-width: 62ch; }
-.lead { color: var(--soft); font-size: 20px; margin-top: 14px; }
+.wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* The game's own marker title, a coloured dot between the letters. */
-.dotted { font: 400 clamp(50px, 6.3vw, 90px)/1.02 var(--marker); display: flex; flex-direction: column; }
-.dotted span { display: flex; align-items: center; gap: .1em; }
-.dotted i { width: .1em; height: .1em; border-radius: 50%; background: var(--c); }
+/* ---------- Wall: title and the playable round ---------- */
+.wall { background: linear-gradient(var(--wall) calc(100% - 210px), var(--paper) 0); color: var(--on-wall); padding: 26px 0 0; position: relative; }
+.wall :focus-visible, .end :focus-visible { outline-color: var(--frame); }
+.dotted { font: 400 min(11.1vw, 131px)/1.05 var(--marker); display: flex; flex-wrap: wrap; column-gap: .42em; margin-left: -.03em; }
+.dotted span { display: flex; align-items: center; gap: .085em; }
+.dotted i { width: .1em; height: .1em; border-radius: 50%; background: var(--c); animation: dot 5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes dot { 0%, 86%, 100% { transform: none; } 91% { transform: translateY(-.16em) scale(1.25); } 95% { transform: translateY(.03em); } }
+.intro { display: flex; justify-content: space-between; align-items: end; gap: 28px 60px; margin: 10px 0 30px; }
+.intro > p { font-size: 21px; line-height: 1.5; max-width: 50ch; }
 
-.hero { padding: 56px 0 72px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
-.hero small { font: 700 21px/1 var(--narrow); color: var(--soft); display: block; margin-bottom: 12px; }
-.hero p { font-size: 20px; margin-top: 22px; }
-.go { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; margin-top: 28px; }
-.btn { display: inline-block; font: 700 23px/1 var(--narrow); color: var(--ink); background: var(--frame); padding: 17px 26px; border-radius: 14px; text-decoration: none; box-shadow: 0 4px 0 var(--frame-dark); transition: transform .12s, box-shadow .12s; }
+.pin { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; flex: none; }
+.pin label { font: 700 20px/1 var(--narrow); }
+.pin div { display: flex; gap: 8px; }
+.pin input { width: 172px; border: 0; border-radius: 12px; background: #fff; color: var(--ink); font: 700 30px/1 var(--narrow); letter-spacing: .16em; padding: 11px 14px; }
+.pin input::placeholder { color: #a99fb5; }
+.pin small { min-height: 1.3em; font-size: 15px; line-height: 1.3; color: var(--on-wall-soft); }
+.btn { border: 0; font: 700 23px/1 var(--narrow); color: var(--ink); background: var(--frame); padding: 14px 22px; border-radius: 12px; text-decoration: none; box-shadow: 0 4px 0 var(--frame-dark); transition: transform .12s, box-shadow .12s; }
 .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--frame-dark); }
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--frame-dark); }
 
-/* The yellow picture frame from the game's panels. */
-.framed { border: 9px solid var(--frame); outline: 2px solid var(--frame-dark); border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 22px 44px -22px rgb(70 35 108 / .45); }
-.phone { border: 7px solid var(--ink); border-radius: 30px; overflow: hidden; background: #fff; box-shadow: 0 18px 34px -18px rgb(30 20 38 / .5); }
-.stage { position: relative; padding: 0 0 46px 0; }
-.stage .phone { position: absolute; width: 26%; left: -4%; bottom: 0; }
+.stage { position: relative; scroll-margin-top: 18px; display: grid; grid-template-columns: 338px minmax(0, 1fr); gap: 30px; align-items: end; }
+.stage h2 { font-size: 23px; line-height: 1; margin: 0 0 12px 6px; }
+.stage h2 small { font: 400 16px/1 Nunito, sans-serif; color: var(--on-wall-soft); margin-left: 6px; }
+.confetti { position: absolute; inset: -120px 0 0; width: 100%; height: calc(100% + 120px); pointer-events: none; z-index: 5; }
 
-section { padding: 84px 0; }
-.player { background: var(--wash); }
-.steps { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; }
-.steps b { display: block; font: 700 23px/1.15 var(--narrow); margin-top: 18px; }
-.steps span { color: var(--soft); font-size: 16px; line-height: 1.45; display: block; margin-top: 4px; }
+.phone { border: 9px solid var(--ink); border-radius: 40px; background: #fff; color: var(--ink); height: 624px; overflow: hidden; box-shadow: 0 26px 50px -20px rgb(30 10 55 / .65); display: flex; flex-direction: column; }
+.bar { display: flex; align-items: center; gap: 9px; padding: 13px 16px 10px; border-bottom: 1px solid #ece6f2; font-weight: 800; font-size: 16px; }
+.face { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--f, #ffe9a8); border: 2px solid var(--frame); font-size: 19px; line-height: 1; flex: none; }
+.bar output { margin-left: auto; font: 700 21px/1 var(--narrow); background: #eee9f3; border-radius: 8px; padding: 6px 10px; font-variant-numeric: tabular-nums; }
+.bar button { border: 0; background: #eee9f3; border-radius: 50%; width: 36px; height: 36px; font: 700 15px/1 var(--narrow); }
+.bar button:hover { background: #e2d9ec; }
+.screen { flex: 1; min-height: 0; padding: 14px; display: flex; flex-direction: column; }
+.mid { margin: auto 0; text-align: center; display: grid; gap: 14px; justify-items: center; }
+.pop { animation: pop .38s var(--spring) both; }
+@keyframes pop { from { transform: scale(.72); opacity: 0; } }
 
-.pair { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: center; }
-.pair.flip { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.pair p { margin-top: 14px; }
+.pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.pick button { border: 3px solid transparent; background: var(--f); width: 74px; height: 74px; border-radius: 50%; font-size: 40px; line-height: 1; display: grid; place-items: center; transition: transform .18s var(--spring); }
+.pick button:hover { transform: translateY(-4px) rotate(-5deg); }
+.pick button[aria-pressed=true] { border-color: var(--ink); transform: scale(1.1); }
+.mid h3 { font: 700 34px/1.05 var(--narrow); }
+.mid p { font-size: 16px; line-height: 1.45; color: var(--soft); }
+.count { font: 700 150px/1 var(--narrow); color: var(--wall); }
 
-.host .framed { margin-top: 40px; }
-.points { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; margin: 36px 0 0; }
-.points div { border-top: 5px solid var(--c); padding-top: 14px; }
-.points dt { font: 700 24px/1.15 var(--narrow); }
-.points dd { margin: 6px 0 0; color: var(--soft); font-size: 17px; line-height: 1.5; }
-.host .pair { margin-top: 84px; }
-.host .pair .framed { margin-top: 0; }
+.meta { display: flex; justify-content: space-between; align-items: center; font: 700 19px/1 var(--narrow); }
+.ring { --p: 1; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font: 700 23px/1 var(--narrow); font-variant-numeric: tabular-nums;
+  background: radial-gradient(#fff 58%, transparent 60%), conic-gradient(var(--frame) calc(var(--p) * 1turn), #e8e1ef 0); }
+.hurry .ring { background: radial-gradient(#fff 58%, transparent 60%), conic-gradient(var(--red) calc(var(--p) * 1turn), #e8e1ef 0); }
+.art { font-size: 62px; line-height: 1; letter-spacing: .08em; text-align: center; background: var(--wash); border-radius: 16px; padding: 20px 0 22px; margin: 10px 0 12px; }
+.ask { font: 800 20px/1.25 Nunito, sans-serif; text-align: center; margin-bottom: 12px; text-wrap: balance; }
+.tiles { display: grid; gap: 8px; margin-top: auto; }
+.tile { border: 0; border-radius: 12px; background: var(--c); color: #fff; min-height: 60px; padding: 8px 14px; display: flex; align-items: center; gap: 13px; text-align: left; font-weight: 800; font-size: 18px; line-height: 1.15; box-shadow: inset 0 -4px 0 rgb(0 0 0 / .2); transition: transform .16s var(--spring), opacity .2s, filter .2s; }
+.tile small { display: block; font-weight: 400; font-size: 14px; margin-top: 2px; }
+.tile:not(:disabled):hover { transform: translateY(-3px); }
+.tile:disabled { cursor: default; }
+.tile.off { opacity: .32; filter: saturate(.5); }
+.tile.mine { outline: 4px solid var(--ink); outline-offset: 1px; }
+.tile svg { width: 20px; height: 20px; fill: #fff; flex: none; }
+.tile b { margin-left: auto; font: 700 25px/1 var(--narrow); }
+.hurry .tile:not(:disabled) { animation: shake .4s ease-in-out infinite; }
+@keyframes shake { 25% { transform: translateX(-2px) rotate(-.5deg); } 75% { transform: translateX(2px) rotate(.5deg); } }
+.verdict { color: #fff; border-radius: 18px; padding: 24px 14px 20px; text-align: center; margin-bottom: 14px; background: var(--v); }
+.verdict strong { display: block; font: 700 46px/1 var(--narrow); }
+.verdict span { display: block; font: 700 32px/1.2 var(--narrow); }
+.verdict em { font-style: normal; font-size: 16px; }
 
-.end { background: var(--door-deep); color: #fff7e6; text-align: center; }
-.end p { margin: 14px auto 28px; }
-footer { padding: 30px 0 44px; color: var(--soft); font-size: 15px; }
-footer p + p { margin-top: 6px; }
+/* The host's screen, in the yellow frame the game puts around its panels. */
+.host { border: 10px solid var(--frame); outline: 2px solid var(--frame-dark); border-radius: 26px; background: #fff; color: var(--ink); height: 566px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 262px; box-shadow: 0 30px 60px -26px rgb(30 10 55 / .6); }
+.show { padding: 22px 24px; display: flex; flex-direction: column; min-width: 0; position: relative; }
+.show .ask { font-size: 29px; text-align: left; margin: 4px 0 16px; }
+.show .art { font-size: 84px; padding: 24px 0 28px; margin: 14px 0; flex: 1; display: grid; place-content: center; }
+.votes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vote { position: relative; overflow: hidden; min-height: 58px; border-radius: 12px; background: var(--c); color: #fff; padding: 8px 14px; display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 17px; line-height: 1.15; transition: opacity .25s; }
+.vote::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--n, 0) * 20%); background: rgb(0 0 0 / .24); transition: width .5s var(--spring); }
+.vote > * { position: relative; }
+.vote svg { width: 18px; height: 18px; fill: #fff; flex: none; }
+.vote b { margin-left: auto; font: 700 27px/1 var(--narrow); }
+.vote.off { opacity: .38; }
+.side { background: var(--wash); padding: 18px; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.side h3 { font: 700 20px/1 var(--narrow); }
+.auto { display: flex; align-items: center; gap: 11px; border: 0; background: #fff; border-radius: 12px; padding: 11px 13px; text-align: left; font-weight: 800; font-size: 16px; line-height: 1.2; }
+.auto small { display: block; font-weight: 400; font-size: 13.5px; color: var(--soft); }
+.auto i { width: 42px; height: 24px; border-radius: 99px; background: #bdb2c9; flex: none; padding: 3px; transition: background .2s; }
+.auto i::before { content: ""; display: block; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s var(--spring); }
+.auto[aria-checked=true] i { background: var(--green); }
+.auto[aria-checked=true] i::before { transform: translateX(18px); }
+.next { position: relative; overflow: hidden; width: 100%; padding: 16px 10px; }
+.next::before { content: ""; position: absolute; inset: 0; background: rgb(255 255 255 / .5); transform: scaleX(0); transform-origin: left; }
+.next.going::before { animation: fill var(--ms) linear forwards; }
+.next span { position: relative; }
+.next:disabled { background: #ddd5e6; box-shadow: 0 4px 0 #c5bad1; color: #746a80; cursor: default; transform: none; }
+@keyframes fill { to { transform: scaleX(1); } }
+.chips { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+.chips li { display: flex; align-items: center; gap: 6px; background: #fff; border-radius: 99px; padding: 3px 11px 3px 4px; font-weight: 800; font-size: 15px; opacity: .5; transition: opacity .2s, background .2s, color .2s; }
+.chips li.in { opacity: 1; background: var(--wall); color: #fff; animation: pop .35s var(--spring); }
+.chips .face { width: 27px; height: 27px; font-size: 15px; border-width: 1px; }
+.lobby { margin: auto; text-align: center; display: grid; gap: 12px; justify-items: center; }
+.lobby strong { font: 700 clamp(56px, 7vw, 92px)/1 var(--narrow); letter-spacing: .06em; background: var(--frame); border-radius: 18px; padding: 10px 24px 14px; }
+.lobby p { color: var(--soft); max-width: 34ch; }
 
-@media (max-width: 900px) {
-  body { font-size: 17px; }
-  .hero, .pair, .pair.flip { grid-template-columns: minmax(0, 1fr); gap: 34px; }
-  .hero { padding: 36px 0 56px; }
-  .dotted { font-size: clamp(48px, 16vw, 92px); }
-  .stage .phone { left: -2%; }
-  section { padding: 60px 0; }
-  .points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pair.flip .text { order: -1; }
-  .host .pair { margin-top: 60px; }
-  /* Five phones do not fit side by side: swipe through them. */
-  .steps { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -20px; padding: 0 20px 18px; }
-  .steps li { flex: 0 0 min(230px, 62vw); scroll-snap-align: center; }
+.board { list-style: none; margin: 0; padding: 0; position: relative; }
+.board li { position: absolute; inset: 0 0 auto; height: var(--h); display: flex; align-items: center; gap: 9px; background: #eee9f3; border-radius: 13px; padding: 0 12px 0 9px; font-weight: 800; transition: transform .7s cubic-bezier(.3, 1.25, .5, 1); }
+.board li.me { background: var(--frame); }
+.board .r { width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; font: 700 17px/1 var(--narrow); background: rgb(30 20 38 / .1); flex: none; }
+.board .g { font-size: 13px; font-weight: 800; color: var(--green); }
+.board li.me .g { color: var(--ink); }
+.board b { margin-left: auto; font: 700 23px/1 var(--narrow); font-variant-numeric: tabular-nums; }
+.big { font: 400 42px/1.1 var(--marker); text-align: center; margin: 2px 0 14px; }
+
+.podium { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 150px)); gap: 12px; justify-content: center; align-items: end; margin-bottom: -22px; }
+.podium div { text-align: center; font-weight: 800; }
+.podium .face { width: 70px; height: 70px; font-size: 40px; border-width: 4px; margin-bottom: 4px; }
+.podium p { font: 700 19px/1.2 var(--narrow); color: var(--soft); margin: 0 auto 8px; }
+.podium u { text-decoration: none; display: block; border-radius: 16px 16px 0 0; font: 700 56px/1 var(--narrow); padding-top: 14px; height: var(--h); background: var(--c); transform-origin: bottom; animation: grow .8s var(--spring) both; animation-delay: var(--w); }
+.podium b { display: inline-block; }
+.podium span, .podium b, .podium p { animation: pop .4s var(--spring) both; animation-delay: calc(var(--w) + .45s); }
+@keyframes grow { from { transform: scaleY(0); } }
+.fly { position: fixed; z-index: 9; font-size: 34px; line-height: 1; pointer-events: none; left: 0; top: 0; }
+.note { color: var(--soft); font-size: 16px; margin: 18px 0 0 6px; }
+
+/* ---------- Host, clip, wall of screens ---------- */
+section { padding: 104px 0; }
+.run { display: grid; grid-template-columns: minmax(0, 7.4fr) minmax(0, 4fr); gap: 60px; align-items: end; }
+.run h2 { grid-column: 1 / -1; }
+.framed { border: 9px solid var(--frame); outline: 2px solid var(--frame-dark); border-radius: 22px; overflow: hidden; background: #fff; }
+.facts { margin: 0; }
+.facts div { padding: 17px 0; border-top: 2px solid var(--line); }
+.facts div:last-child { padding-bottom: 0; }
+.facts dt { font: 700 26px/1.1 var(--narrow); }
+.facts dd { margin: 5px 0 0; color: var(--soft); font-size: 17px; line-height: 1.5; }
+
+.clip { background: var(--frame); }
+.clip .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 60px; align-items: center; }
+.clip p { margin-top: 18px; font-size: 19px; }
+.film { background: #fff; border-radius: 24px; padding: 18px; }
+.scene { position: relative; aspect-ratio: 16 / 8.2; border-radius: 14px; overflow: hidden; container-type: inline-size; }
+.sky, .hill, .sun, .cat { position: absolute; }
+.sky { inset: 0; }
+.sun { width: 13cqw; height: 13cqw; border-radius: 50%; transform: translate(-50%, -50%); }
+.hill { left: -10%; right: -10%; bottom: -32%; height: 62%; border-radius: 50% 50% 0 0; }
+.cat { font-size: 13cqw; line-height: 1; bottom: 18%; transform: translateX(-50%) scaleX(-1); }
+.time { position: absolute; right: 12px; top: 12px; background: rgb(30 20 38 / .72); color: #fff; font: 700 19px/1 var(--narrow); padding: 7px 10px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 66px; margin: 16px 12px 0; }
+.frames { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(10, 1fr); border-radius: 10px; overflow: hidden; }
+.frames .scene { aspect-ratio: auto; border-radius: 0; }
+.shade { position: absolute; top: 0; bottom: 0; background: rgb(255 255 255 / .78); }
+.sel { position: absolute; top: -4px; bottom: -4px; border: 5px solid var(--wall); border-radius: 10px; pointer-events: none; }
+.head { position: absolute; top: -9px; bottom: -9px; width: 4px; margin-left: -2px; border-radius: 4px; background: var(--red); pointer-events: none; }
+.track input { position: absolute; inset: 0 -12px; width: calc(100% + 24px); height: 100%; margin: 0; background: none; appearance: none; -webkit-appearance: none; pointer-events: none; }
+.track input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 24px; height: 78px; border-radius: 9px; background: var(--wall) radial-gradient(#fff 22%, transparent 24%) center / 8px 10px repeat-y; background-clip: padding-box; cursor: ew-resize; }
+.track input::-moz-range-thumb { pointer-events: auto; border: 0; width: 24px; height: 78px; border-radius: 9px; background: var(--wall); cursor: ew-resize; }
+.track input::-webkit-slider-runnable-track { height: 78px; margin-top: 0; }
+.film output { display: block; margin: 18px 12px 2px; font: 700 23px/1.2 var(--narrow); font-variant-numeric: tabular-nums; }
+
+.screens { padding-bottom: 90px; overflow: hidden; }
+.strip { display: flex; gap: 22px; overflow-x: auto; padding: 40px max(20px, calc((100vw - 1180px) / 2)) 26px; scroll-snap-type: x proximity; scrollbar-color: var(--wall) var(--wash); }
+.strip img { height: 430px; width: auto; max-width: none; border-radius: 16px; border: 2px solid var(--line); scroll-snap-align: center; }
+
+.end { background: var(--wall); color: var(--on-wall); padding: 92px 0 40px; }
+.end .wrap > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 34px 60px; }
+.end h2 { font-size: clamp(46px, 7vw, 88px); }
+.end .pin input { width: 250px; font-size: 44px; padding: 14px 18px; }
+.end .btn { font-size: 30px; padding: 16px 28px; }
+.end footer { margin-top: 76px; font-size: 15px; line-height: 1.5; color: var(--on-wall-soft); }
+.end footer a { color: #fff; }
+
+@media (max-width: 1080px) {
+  .stage { grid-template-columns: 320px minmax(0, 1fr); gap: 20px; }
+  .host { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .show { min-height: 470px; }
+  .side { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .side > .who { grid-column: 1 / -1; }
+  .run, .clip .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; }
 }
-@media (max-width: 480px) { .points { grid-template-columns: minmax(0, 1fr); gap: 22px; } .framed { border-width: 6px; border-radius: 16px; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+@media (max-width: 760px) {
+  body { font-size: 17px; }
+  .dotted { font-size: 17.8vw; }
+  .intro { flex-direction: column; align-items: start; margin-bottom: 34px; }
+  .intro > p { font-size: 19px; }
+  .stage { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .phone { width: min(338px, 100%); margin-inline: auto; height: 600px; }
+  .stage .phone-side h2 { text-align: center; margin-left: 0; }
+  .host { border-width: 7px; border-radius: 20px; }
+  .show { padding: 16px; min-height: 448px; }
+  .stage .phone-side { scroll-margin-top: 14px; }
+  .end .pin { width: 100%; } .end .pin input { flex: 1; width: 0; min-width: 0; font-size: 34px; } .end .btn { font-size: 25px; padding: 14px 20px; }
+  .show .ask { font-size: 23px; }
+  .show .art { font-size: 62px; }
+  .side { padding: 14px; }
+  .votes { gap: 7px; } .vote { font-size: 15px; padding: 8px 10px; gap: 8px; }
+  .podium { gap: 7px; margin-bottom: -16px; } .podium .face { width: 54px; height: 54px; font-size: 30px; }
+  section { padding: 72px 0; }
+  .strip img { height: 360px; }
+  .track { height: 54px; }
+}
+@media (max-width: 430px) { .side { grid-template-columns: 1fr; } }
+@media (max-width: 350px) {
+  .phone { height: 590px; }
+  .art { font-size: 50px; padding: 12px 0 14px; }
+  .pick { gap: 8px; } .pick button { width: 66px; height: 66px; font-size: 35px; }
+  .big { font-size: 34px; }
+  .vote { font-size: 13px; padding: 8px 7px; gap: 5px; } .vote svg { width: 13px; height: 13px; } .vote b { font-size: 21px; }
+  .end .pin input { font-size: 27px; letter-spacing: .08em; padding: 14px 12px; } .end .btn { font-size: 22px; padding: 14px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
 </style>
 </head>
 <body>
 
-<header class="hero wrap">
-  <div>
-    <small lang="en">The one with the</small>
-    <h1 class="dotted" aria-label="Quiz Night" lang="en">
-      <span aria-hidden="true">Q<i style="--c:var(--red)"></i>U<i style="--c:var(--yellow)"></i>I<i style="--c:var(--blue)"></i>Z</span>
-      <span aria-hidden="true">N<i style="--c:var(--red)"></i>I<i style="--c:var(--yellow)"></i>G<i style="--c:var(--blue)"></i>H<i style="--c:var(--red)"></i>T</span>
-    </h1>
-    <p>Arkadaşlarınla canlı bilgi yarışması. Herkes kendi ekranından katılır, soru herkese aynı anda gelir, hızlı ve doğru cevap daha çok puan getirir.</p>
-    <div class="go">
-      <a class="btn" href="https://friends-quiz-night-sepia.vercel.app">PIN'im var, oyuna gir</a>
-      <a href="#sunucu">Sunucu ekranını gör</a>
+<header class="wall">
+  <div class="wrap">
+    <h1 class="dotted" aria-label="Quiz Night" lang="en"><span aria-hidden="true">Q<i style="--c:#ff5a4f;--d:0.00s"></i>U<i style="--c:var(--frame);--d:0.18s"></i>I<i style="--c:#5aa2ff;--d:0.36s"></i>Z</span><span aria-hidden="true">N<i style="--c:#ff5a4f;--d:0.72s"></i>I<i style="--c:var(--frame);--d:0.90s"></i>G<i style="--c:#5aa2ff;--d:1.08s"></i>H<i style="--c:#ff5a4f;--d:1.26s"></i>T</span></h1>
+    <div class="intro">
+      <p>Arkadaşlarınla canlı bilgi yarışması. Soru herkese aynı anda gelir, hızlı ve doğru cevap daha çok puan getirir. Aşağıda dene: avatarını seç, üç soruluk turu oyna.</p>
+      <form class="pin" novalidate>
+        <label for="pin1">PIN'in var mı?</label>
+        <div><input id="pin1" name="pin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" aria-describedby="msg1"><button class="btn">Oyuna gir</button></div>
+        <small id="msg1" role="status"></small>
+      </form>
     </div>
-  </div>
-  <div class="stage">
-    <div class="framed"><img src="img/desk-podium.jpg" width="1920" height="1200" alt="Bilgisayarda podyum ekranı: Mert birinci, Can ikinci, Zeynep üçüncü, konfeti yağıyor"></div>
-    <div class="phone"><img src="img/phone-question.jpg" width="780" height="1688" alt="Telefonda soru ekranı: dört renkli şık ve geri sayan süre"></div>
+
+    <div class="stage" id="tur">
+      <canvas class="confetti" aria-hidden="true"></canvas>
+      <div class="phone-side">
+        <h2>Senin ekranın</h2>
+        <div class="phone">
+          <div class="bar"><span class="face" id="myface">?</span><span>Sen</span><output id="myscore" aria-label="Puanın">0</output><button type="button" id="lang" aria-label="Şıkların dilini değiştir">TR</button></div>
+          <div class="screen" id="player"></div>
+        </div>
+      </div>
+      <div class="host-side">
+        <h2>Sunucunun ekranı <small>aynı anda</small></h2>
+        <div class="host">
+          <div class="show" id="show"></div>
+          <div class="side">
+            <button type="button" class="auto" id="auto" role="switch" aria-checked="true"><i></i><span>Otomatik mod<small id="autotext">Oyun kendi ilerliyor</small></span></button>
+            <button type="button" class="btn next" id="next" disabled><span>Oyunu başlat</span></button>
+            <div class="who"><h3 id="whotitle">Oyuncular</h3><ul class="chips" id="chips"></ul></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Bu tur tarayıcında çalışır, rakiplerin bot. Otomatik modu kapatırsan oyunu sunucu gibi sen ilerletirsin.</p>
+    <p class="sr" id="live" aria-live="polite"></p>
+    <noscript><p class="note">Deneme turu için JavaScript gerekiyor. Oyunun gerçek ekranlarını aşağıda görebilirsin.</p></noscript>
   </div>
 </header>
 
-<section class="player">
-  <div class="wrap">
-    <h2>Oyuncular linke girer, PIN'i yazar, oynar</h2>
-    <p class="lead">Uygulama indirmek ya da hesap açmak yok. Telefondan da bilgisayardan da katılabilirsin.</p>
-    <ol class="steps" tabindex="0" aria-label="Oyuncu adımları">
-      <li><div class="phone"><img loading="lazy" src="img/phone-pin.jpg" width="780" height="1688" alt="PIN giriş ekranı"></div><b>PIN'i yaz</b><span>Sunucu 6 haneli PIN'i paylaşır.</span></li>
-      <li><div class="phone"><img loading="lazy" src="img/phone-join.jpg" width="780" height="1688" alt="Takma ad ve avatar seçme ekranı"></div><b>Avatarını seç</b><span>İstersen kendi fotoğrafını ekle.</span></li>
-      <li><div class="phone"><img loading="lazy" src="img/phone-question.jpg" width="780" height="1688" alt="Soru ve dört şık"></div><b>Süre bitmeden cevapla</b><span>Son 5 saniyede şıklar titremeye başlar.</span></li>
-      <li><div class="phone"><img loading="lazy" src="img/phone-correct.jpg" width="780" height="1688" alt="Doğru cevap ekranı, 983 puan"></div><b>Puanını gör</b><span>Ne kadar hızlıysan o kadar çok: en fazla 1000.</span></li>
-      <li><div class="phone"><img loading="lazy" src="img/phone-board.jpg" width="780" height="1688" alt="Sıralama ekranı, yükselen ve düşen oyuncular"></div><b>Sıralamada yüksel</b><span>Kim çıktı, kim düştü, her soruda görünür.</span></li>
-    </ol>
-  </div>
-</section>
-
+<main>
 <section>
-  <div class="wrap pair">
-    <div class="framed"><img loading="lazy" src="img/desk-question.jpg" width="1920" height="1200" alt="Bilgisayarda görselli soru: turuncu kanepe resmi ve dört şık"></div>
-    <div class="text">
-      <h2>Görselli, videolu sorular</h2>
-      <p>Soru düz yazı, bir resim, kendi videon ya da bir YouTube klibi olabilir. Klip herkeste aynı anda başlar, bitince şıklar açılır.</p>
-      <p>Şıklar Türkçe ve İngilizce birlikte görünür. Her oyuncu hangisinin üstte duracağını kendi seçer.</p>
-    </div>
-  </div>
-</section>
-
-<section class="host" id="sunucu" style="padding-top:0">
-  <div class="wrap">
-    <h2>Sunucu bütün geceyi tek ekrandan yönetir</h2>
-    <p class="lead">Soruları önceden hazırlar, oyunu açar, PIN'i ya da QR kodu paylaşır. Gerisi bu ekranda.</p>
+  <div class="wrap run">
+    <h2>Geceyi sen yönetirsin</h2>
     <div class="framed"><img loading="lazy" src="img/admin-live.jpg" width="2160" height="1350" alt="Sunucu konsolu: soru, şıklara gelen oylar, cevaplayan oyuncular ve sıralama"></div>
-    <dl class="points">
-      <div style="--c:var(--red)"><dt>Cevaplar canlı akar</dt><dd>Kim cevapladı, hangi şık kaç oy aldı, anında görürsün.</dd></div>
-      <div style="--c:var(--blue)"><dt>Geri alabilirsin</dt><dd>Yanlış düğmeye bastıysan bir adım geri dön, puanlar da geri alınır.</dd></div>
-      <div style="--c:var(--yellow)"><dt>Otomatik mod</dt><dd>Aç, arkana yaslan. Oyun podyuma kadar kendi ilerler.</dd></div>
-      <div style="--c:var(--green)"><dt>Kanıt sahnesi</dt><dd>Cevaptan sonra sahneyi herkese birlikte izlet.</dd></div>
+    <dl class="facts">
+      <div><dt>Yanlış düğmeye mi bastın?</dt><dd>Bir adım geri dön. Verilen puanlar da geri alınır.</dd></div>
+      <div><dt>Ellerin dolu mu?</dt><dd>Otomatik modu aç, oyun podyuma kadar kendi ilerlesin.</dd></div>
+      <div><dt>"Öyle demedi ki!"</dt><dd>Kanıt sahnesini aç, cevabı herkes birlikte izlesin.</dd></div>
+      <div><dt>Takım mı, tek tek mi?</dt><dd>Oyunu açarken seçersin. Takım puanı üyelerin ortalamasıdır.</dd></div>
     </dl>
-    <div class="pair flip">
-      <div class="text">
-        <h2>Klibi izlerken seçersin</h2>
-        <p>YouTube linkini yapıştır, video oynarken "Buradan başlasın" ve "Burada bitsin" düğmelerine bas. Sarı uçları sürükleyerek ince ayar yap.</p>
-        <p>Sorular sürükle bırak ile sıralanır, set tek dosya olarak yedeklenir.</p>
+  </div>
+</section>
+
+<section class="clip">
+  <div class="wrap">
+    <div>
+      <h2>Videonun yalnızca o anı</h2>
+      <p>YouTube linkini yapıştır, sorunun geçtiği yeri izlerken seç. Klip bütün ekranlarda aynı anda başlar, bitince şıklar açılır.</p>
+      <p>Mor uçları sürükle: yalnızca seçtiğin kısım döner.</p>
+    </div>
+    <div class="film">
+      <div class="scene" id="scene"></div>
+      <div class="track">
+        <div class="frames" id="frames" aria-hidden="true"></div>
+        <div class="shade" id="shadeA"></div><div class="shade" id="shadeB"></div><div class="sel" id="sel"></div><div class="head" id="head"></div>
+        <input type="range" id="from" min="0" max="60" step="0.5" value="18" aria-label="Klibin başlangıcı, saniye">
+        <input type="range" id="to" min="0" max="60" step="0.5" value="34" aria-label="Klibin bitişi, saniye">
       </div>
-      <div class="framed"><img loading="lazy" src="img/admin-clip.jpg" width="1596" height="652" alt="Klip seçici: başlangıç ve bitiş düğmeleri, sürüklenebilen sarı uçlar, hazır klip süreleri"></div>
+      <output id="cliptext" for="from to"></output>
     </div>
   </div>
 </section>
 
-<section class="end">
-  <div class="wrap">
-    <h2>PIN elindeyse yerin hazır</h2>
-    <p>Takma adını yaz, avatarını seç, ilk soruyu bekle.</p>
-    <a class="btn" href="https://friends-quiz-night-sepia.vercel.app">Oyuna gir</a>
+<section class="screens">
+  <div class="wrap"><h2>Oyunun gerçek ekranları</h2></div>
+  <div class="strip" tabindex="0" role="group" aria-label="Ekran görüntüleri, yana kaydır">
+    <img loading="lazy" src="img/phone-join.jpg" width="780" height="1688" alt="Telefonda avatar seçme ekranı"><img loading="lazy" src="img/desk-question.jpg" width="1920" height="1200" alt="Bilgisayarda görselli soru ve dört şık"><img loading="lazy" src="img/phone-correct.jpg" width="780" height="1688" alt="Telefonda doğru cevap ekranı, 983 puan"><img loading="lazy" src="img/admin-live.jpg" width="2160" height="1350" alt="Sunucu konsolu: soru, oylar, cevaplayanlar ve sıralama"><img loading="lazy" src="img/phone-board.jpg" width="780" height="1688" alt="Telefonda sıralama ekranı"><img loading="lazy" src="img/desk-podium.jpg" width="1920" height="1200" alt="Bilgisayarda podyum ekranı">
   </div>
 </section>
+</main>
 
-<footer class="wrap">
-  <p>Geliştirici: <a href="https://ardattoprak.github.io/">Arda Toprak</a></p>
-  <p>Hayran yapımı, ticari olmayan bir projedir; herhangi bir dizi ya da yapım şirketiyle bağlantısı yoktur. Görüntülerdeki isimler ve sorular örnektir.</p>
-</footer>
+<div class="end">
+  <div class="wrap">
+    <div>
+      <h2>Yerin hazır,<br>PIN'ini yaz</h2>
+      <form class="pin" novalidate>
+        <label for="pin2">6 haneli PIN</label>
+        <div><input id="pin2" name="pin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" aria-describedby="msg2"><button class="btn">Oyuna gir</button></div>
+        <small id="msg2" role="status"></small>
+      </form>
+    </div>
+    <footer>
+      <p>Geliştirici: <a href="https://ardattoprak.github.io/">Arda Toprak</a></p>
+      <p>Hayran yapımı, ticari olmayan bir projedir; herhangi bir dizi ya da yapım şirketiyle bağlantısı yoktur. Görüntülerdeki isimler ve sorular örnektir.</p>
+    </footer>
+  </div>
+</div>
+
+<script>
+(() => {
+const $ = (id) => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const GAME = "https://friends-quiz-night-sepia.vercel.app/play/";
+
+/* PIN forms: straight into the real game. */
+for (const f of document.querySelectorAll(".pin")) {
+  const input = f.elements.pin, msg = f.querySelector("small");
+  input.addEventListener("input", () => { input.value = input.value.replace(/\D/g, ""); msg.textContent = ""; });
+  f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (input.value.length === 6) location.href = GAME + input.value;
+    else { msg.textContent = "PIN 6 rakamdan oluşur. Sunucudan iste."; input.focus(); }
+  });
+}
+
+/* ---------- The playable round ---------- */
+const SHAPES = ['<path d="M10 2 19 18H1z"/>', '<path d="m10 1 9 9-9 9-9-9z"/>', '<circle cx="10" cy="10" r="8.5"/>', '<path d="M2 2h16v16H2z"/>'].map((p) => `<svg viewBox="0 0 20 20" aria-hidden="true">${p}</svg>`);
+const COLORS = ["var(--red)", "var(--blue)", "var(--gold)", "var(--green)"];
+const FACES = [["🦊", "#ffd8b0", "Tilki"], ["🐼", "#cfe8d5", "Panda"], ["🐸", "#d9f2c4", "Kurbağa"], ["🦉", "#e6d6c2", "Baykuş"], ["🐨", "#dadfe6", "Koala"], ["🦆", "#cdeaea", "Ördek"]];
+const QUESTIONS = [
+  { art: "🚢🧊💔", ask: "Emojiler hangi filmi anlatıyor?", tr: ["Buz Devri", "Titanik", "Karayip Korsanları", "Kayıp Balık Nemo"], en: ["Ice Age", "Titanic", "Pirates of the Caribbean", "Finding Nemo"], ok: 1 },
+  { art: "🐙", ask: "Ahtapotun kaç kalbi vardır?", tr: ["Bir", "İki", "Üç", "Sekiz"], en: ["One", "Two", "Three", "Eight"], ok: 2 },
+  { art: "💤🤝💤", ask: "Hangi hayvan el ele tutuşarak uyur?", tr: ["Su samuru", "Penguen", "Kedi", "Fil"], en: ["Sea otter", "Penguin", "Cat", "Elephant"], ok: 0 },
+];
+const SECONDS = 12;
+const me = { id: "me", name: "Sen", face: "", color: "#ffe9a8" };
+const bots = [["zeynep", "Zeynep", "🐱", "#ffe9a8", .75], ["mert", "Mert", "🐧", "#cfe3f7", .6], ["ege", "Ege", "🦁", "#ffe0a3", .5], ["defne", "Defne", "🐰", "#efdcf5", .7]].map(([id, name, face, color, skill]) => ({ id, name, face, color, skill }));
+const all = [me, ...bots];
+const player = $("player"), show = $("show"), next = $("next"), autoBtn = $("auto");
+let lang = "tr", auto = true, step = null, round = null, score = {};
+
+const face = (p) => `<span class="face" style="--f:${p.color}">${p.face || "?"}</span>`;
+const num = (n) => n.toLocaleString("tr-TR");
+const say = (t) => { $("live").textContent = t; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const label = (q, i) => { const a = q[lang][i], b = q[lang === "tr" ? "en" : "tr"][i]; return `<span>${a}${a === b ? "" : `<small>${b}</small>`}</span>`; };
+
+function chips(done = []) {
+  $("chips").innerHTML = all.filter((p) => p.face).map((p) => `<li data-id="${p.id}" class="${done.includes(p.id) ? "in" : ""}">${face(p)}${p.name}</li>`).join("");
+}
+
+/* The host's one button. In automatic mode it presses itself after `ms`. */
+function gate(text, ms) {
+  return new Promise((resolve) => {
+    let timer;
+    const go = () => { clearTimeout(timer); step = null; next.disabled = true; next.classList.remove("going"); resolve(); };
+    step = { go, arm() { clearTimeout(timer); next.classList.remove("going"); if (!auto) return; void next.offsetWidth; next.style.setProperty("--ms", ms + "ms"); next.classList.add("going"); timer = setTimeout(go, ms); } };
+    next.firstElementChild.textContent = text; next.disabled = false; step.arm();
+  });
+}
+next.addEventListener("click", () => step?.go());
+autoBtn.addEventListener("click", () => {
+  auto = !auto; autoBtn.setAttribute("aria-checked", auto);
+  $("autotext").textContent = auto ? "Oyun kendi ilerliyor" : "Her adımı sen geçiyorsun";
+  step?.arm();
+});
+$("lang").addEventListener("click", () => {
+  lang = lang === "tr" ? "en" : "tr"; $("lang").textContent = lang.toUpperCase();
+  document.querySelectorAll("[data-opt]").forEach((el) => { if (round) el.innerHTML = label(round.q, +el.dataset.opt); });
+});
+
+function lobby() {
+  round = null; score = Object.fromEntries(all.map((p) => [p.id, 0])); $("myscore").textContent = "0";
+  player.innerHTML = `<div class="mid"><h3>Avatarını seç</h3><div class="pick">${FACES.map(([e, c, n]) => `<button type="button" style="--f:${c}" data-face="${e}" aria-label="${n}" aria-pressed="${me.face === e}">${e}</button>`).join("")}</div><p>3 soru, 4 rakip, yaklaşık bir dakika.</p><button type="button" class="btn" id="start" ${me.face ? "" : "hidden"}>Oyuna başla</button></div>`;
+  show.innerHTML = `<div class="lobby"><p>Oyuncular bu PIN ile katılır</p><strong>DENEME</strong><p id="lobbytext">${me.face ? "Herkes hazır." : "Dört kişi bekliyor. Bir tek sen eksiksin."}</p></div>`;
+  $("whotitle").textContent = "Oyuncular"; chips(all.map((p) => p.id));
+  next.firstElementChild.textContent = "Oyunu başlat"; next.disabled = !me.face; next.classList.remove("going");
+  step = me.face ? { go: play, arm() {} } : null;
+  player.querySelectorAll("[data-face]").forEach((b) => b.addEventListener("click", () => {
+    const f = FACES.find(([e]) => e === b.dataset.face); me.face = f[0]; me.color = f[1];
+    $("myface").textContent = f[0]; $("myface").style.setProperty("--f", f[1]);
+    player.querySelectorAll("[data-face]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    $("start").hidden = false; $("lobbytext").textContent = "Herkes hazır."; chips(all.map((p) => p.id));
+    next.disabled = false; step = { go: play, arm() {} };
+  }));
+  $("start").addEventListener("click", play);
+}
+
+function fly(from, id) {
+  const li = $("chips").querySelector(`[data-id="${id}"]`);
+  if (calm || !li) return Promise.resolve();
+  const a = from.getBoundingClientRect(), b = li.getBoundingClientRect();
+  const el = Object.assign(document.createElement("span"), { className: "fly", textContent: me.face });
+  document.body.append(el);
+  const x1 = a.left + a.width / 2 - 17, y1 = a.top + a.height / 2 - 17, x2 = b.left, y2 = b.top - 4, mx = (x1 + x2) / 2, my = Math.min(y1, y2) - 110;
+  return el.animate([{ transform: `translate(${x1}px,${y1}px) scale(1)` }, { transform: `translate(${mx}px,${my}px) scale(1.7) rotate(200deg)`, offset: .5 }, { transform: `translate(${x2}px,${y2}px) scale(.7) rotate(360deg)` }], { duration: 720, easing: "cubic-bezier(.4,0,.3,1)" }).finished.then(() => el.remove());
+}
+
+async function ask(q, n) {
+  round = { q, answers: {}, counts: [0, 0, 0, 0] };
+  $("whotitle").textContent = "Cevaplayan 0 / 5"; chips();
+  next.disabled = true; next.firstElementChild.textContent = "Süreyi bitir";
+  for (const c of [3, 2, 1]) {
+    player.innerHTML = `<div class="mid"><h3>Hazır ol</h3><div class="count pop">${c}</div></div>`;
+    show.innerHTML = `<div class="lobby"><p>Soru ${n + 1} / ${QUESTIONS.length} geliyor</p><div class="count pop">${c}</div></div>`;
+    await sleep(720);
+  }
+  player.innerHTML = `<div class="meta"><span>${n + 1} / ${QUESTIONS.length}</span><span class="ring" data-ring>${SECONDS}</span></div><div class="art" aria-hidden="true">${q.art}</div><p class="ask">${q.ask}</p><div class="tiles">${q.tr.map((_, i) => `<button type="button" class="tile" style="--c:${COLORS[i]}" data-i="${i}">${SHAPES[i]}<span data-opt="${i}">${label(q, i)}</span></button>`).join("")}</div>`;
+  show.innerHTML = `<div class="meta"><span>Soru ${n + 1} / ${QUESTIONS.length}</span><span class="ring" data-ring>${SECONDS}</span></div><div class="art" aria-hidden="true">${q.art}</div><p class="ask">${q.ask}</p><div class="votes">${q.tr.map((t, i) => `<div class="vote" style="--c:${COLORS[i]}">${SHAPES[i]}<span>${t}</span><b>?</b></div>`).join("")}</div>`;
+  say(`Soru ${n + 1}: ${q.ask}`);
+  const t0 = performance.now(), votes = show.querySelectorAll(".vote"), tiles = [...player.querySelectorAll(".tile")];
+  const used = () => Math.min(SECONDS, (performance.now() - t0) / 1000);
+  let open = false; // The votes stay covered until you answer, so they give nothing away.
+  const paint = () => votes.forEach((v, i) => { v.querySelector("b").textContent = open ? round.counts[i] : "?"; v.style.setProperty("--n", open ? round.counts[i] : 0); });
+  const put = (p, i) => {
+    if (round.answers[p.id]) return;
+    round.answers[p.id] = { i, points: i === q.ok ? Math.round(1000 * (1 - used() / SECONDS / 2)) : 0 };
+    round.counts[i]++; paint();
+    $("chips").querySelector(`[data-id="${p.id}"]`)?.classList.add("in");
+    $("whotitle").textContent = `Cevaplayan ${Object.keys(round.answers).length} / 5`;
+  };
+  await new Promise((done) => {
+    const timers = bots.map((b) => setTimeout(() => put(b, Math.random() < b.skill ? q.ok : [0, 1, 2, 3].filter((i) => i !== q.ok)[Math.floor(Math.random() * 3)]), 1800 + Math.random() * 6500));
+    const end = () => { if (!round || round.over) return; round.over = true; clearInterval(tick); timers.forEach(clearTimeout); open = true; paint(); tiles.forEach((t) => { t.disabled = true; }); step = null; next.disabled = true; done(); };
+    const tick = setInterval(() => {
+      const left = SECONDS - used();
+      document.querySelectorAll("[data-ring]").forEach((r) => { r.textContent = Math.ceil(left); r.style.setProperty("--p", left / SECONDS); });
+      for (const el of [player, show]) el.classList.toggle("hurry", left <= 5 && left > 0);
+      if (left <= 0 || Object.keys(round.answers).length === 5) end();
+    }, 100);
+    tiles.forEach((t) => t.addEventListener("click", async () => {
+      if (round.picked != null || round.over) return;
+      const i = +t.dataset.i; round.picked = i;
+      tiles.forEach((x) => { x.disabled = true; x.classList.toggle("off", x !== t); }); t.classList.add("mine");
+      const mine = round; // The answer counts from the click; the host sees it when the avatar lands.
+      mine.answers.me = { i, points: i === q.ok ? Math.round(1000 * (1 - used() / SECONDS / 2)) : 0 };
+      say("Cevabın gitti."); await fly(t, "me");
+      if (round !== mine) return;
+      open = true; mine.counts[i]++; if (!mine.shown) paint();
+      $("chips").querySelector('[data-id="me"]')?.classList.add("in");
+      $("whotitle").textContent = `Cevaplayan ${Object.keys(mine.answers).length} / 5`;
+    }));
+    step = { go: end, arm() {} }; next.disabled = false;
+  });
+  for (const el of [player, show]) el.classList.remove("hurry");
+}
+
+const ranked = (s) => [...all].sort((a, b) => s[b.id] - s[a.id] || a.name.localeCompare(b.name, "tr"));
+const place = (s, id) => 1 + all.filter((p) => s[p.id] > s[id]).length;
+
+function reveal() {
+  round.shown = true;
+  const { q, answers } = round, mine = answers.me, right = mine?.i === q.ok;
+  round.before = { ...score };
+  for (const p of all) score[p.id] += answers[p.id]?.points ?? 0;
+  $("myscore").textContent = num(score.me);
+  const rank = place(score, "me"), head = !mine ? "Süre doldu" : right ? "Doğru!" : "Yanlış";
+  player.innerHTML = `<div class="verdict pop" style="--v:${right ? "var(--green)" : "var(--red)"}"><strong>${head}</strong>${right ? `<span>+${num(mine.points)}</span>` : ""}<em>${rank}. sıradasın</em></div><p class="ask">${q.ask}</p><div class="tiles">${q.tr.map((_, i) => `<div class="tile ${i === q.ok ? "" : "off"} ${mine?.i === i ? "mine" : ""}" style="--c:${COLORS[i]}">${SHAPES[i]}<span data-opt="${i}">${label(q, i)}</span><b>${i === q.ok ? "✓" : ""}</b></div>`).join("")}</div>`;
+  show.querySelectorAll(".vote").forEach((v, i) => { v.classList.toggle("off", i !== q.ok); if (i === q.ok) v.querySelector("b").textContent = `${Object.values(answers).filter((a) => a.i === i).length} ✓`; });
+  show.querySelectorAll("[data-ring]").forEach((r) => { r.textContent = "✓"; r.style.setProperty("--p", 1); });
+  say(`${head} Doğru cevap: ${q.tr[q.ok]}. ${rank}. sıradasın.`);
+}
+
+function board(el, h) {
+  const { before, answers } = round, old = ranked(before), now = ranked(score);
+  el.style.height = all.length * (h + 8) + "px"; el.style.setProperty("--h", h + "px");
+  el.innerHTML = now.map((p) => `<li class="${p.id === "me" ? "me" : ""}" data-id="${p.id}" style="transform:translateY(${old.indexOf(p) * (h + 8)}px)"><span class="r">${place(before, p.id)}</span>${face(p)}<span>${p.name}</span>${answers[p.id]?.points ? `<span class="g">+${num(answers[p.id].points)}</span>` : ""}<b>${num(before[p.id])}</b></li>`).join("");
+  setTimeout(() => now.forEach((p, i) => {
+    const li = el.querySelector(`[data-id="${p.id}"]`); if (!li) return;
+    li.style.transform = `translateY(${i * (h + 8)}px)`; li.querySelector(".r").textContent = place(score, p.id);
+    const b = li.querySelector("b"), a = before[p.id], z = score[p.id], t0 = performance.now();
+    const f = (t) => { const k = calm ? 1 : Math.min(1, Math.max(0, (t - t0) / 700)); b.textContent = num(Math.round(a + (z - a) * k)); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
+  }), 550);
+}
+function standings() {
+  player.innerHTML = `<div style="margin:auto 0"><h3 class="big">Sıralama</h3><ol class="board"></ol></div>`; board(player.querySelector(".board"), 58);
+  show.innerHTML = `<div style="margin:auto 0"><h3 class="big">Sıralama</h3><ol class="board"></ol></div>`; board(show.querySelector(".board"), 62);
+  $("whotitle").textContent = "Oyuncular"; chips(all.map((p) => p.id));
+}
+
+function podium() {
+  const top = ranked(score), rank = place(score, "me");
+  const col = (p, w) => { const r = place(score, p.id), h = [215, 150, 105][r - 1], c = ["var(--frame)", "#cbd5e1", "#f0a35e"][r - 1]; return `<div style="--w:${w}s"><span class="face" style="--f:${p.color}">${p.face}</span><br><b>${p.name}</b><p>${num(score[p.id])}</p><u style="--h:${h}px;--c:${c}">${r}</u></div>`; };
+  show.innerHTML = `<h3 class="big">Kazananlar</h3><div class="podium">${col(top[1], .5)}${col(top[0], 1.1)}${col(top[2], 0)}</div>`;
+  player.innerHTML = `<div class="mid"><div class="count pop">${rank}.</div><h3>${rank === 1 ? "Kazandın!" : rank <= 3 ? "Podyumdasın!" : "Bir dahaki tura!"}</h3><p>${num(score.me)} puan topladın. Gerçek oyunda soruları arkadaşın hazırlar.</p><button type="button" class="btn" id="again">Tekrar oyna</button></div>`;
+  $("again").addEventListener("click", lobby);
+  next.firstElementChild.textContent = "Yeni oyun"; next.disabled = false; step = { go: lobby, arm() {} };
+  say(`Oyun bitti. ${rank}. oldun, ${num(score.me)} puan.`);
+  setTimeout(confetti, calm ? 0 : 1500);
+}
+
+let playing = false;
+async function play() {
+  if (playing || !me.face) return; playing = true; step = null;
+  const view = innerWidth <= 760 ? document.querySelector(".phone-side") : $("tur"), at = view.getBoundingClientRect();
+  if (at.top < 0 || at.bottom > innerHeight) view.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+  try {
+    for (const [n, q] of QUESTIONS.entries()) {
+      await ask(q, n); await gate("Doğru cevabı göster", 1000);
+      reveal(); await gate("Sıralamayı göster", 3200);
+      standings(); await gate(n < QUESTIONS.length - 1 ? "Sonraki soru" : "Podyuma geç", 3600);
+    }
+    podium();
+  } finally { playing = false; }
+}
+
+function confetti() {
+  if (calm) return;
+  const cv = document.querySelector(".confetti"), g = cv.getContext("2d"), r = cv.getBoundingClientRect(), k = Math.min(2, devicePixelRatio);
+  cv.width = r.width * k; cv.height = r.height * k; g.scale(k, k);
+  const cs = ["#e4312b", "#f4c430", "#5aa2ff", "#2f9e44", "#fff"], h = document.querySelector(".host").getBoundingClientRect(), ox = h.left - r.left + h.width * .38, oy = h.top - r.top + 120;
+  const ps = Array.from({ length: 170 }, () => { const a = -Math.PI / 2 + (Math.random() - .5) * 2.3, v = 5 + Math.random() * 11; return { x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 6 + Math.random() * 6, a: Math.random() * 6, s: (Math.random() - .5) * .3, c: cs[Math.floor(Math.random() * cs.length)] }; });
+  const t0 = performance.now();
+  const f = (t) => {
+    g.clearRect(0, 0, r.width, r.height); const age = (t - t0) / 1000;
+    for (const p of ps) { p.vy += .2; p.vx *= .985; p.vy = Math.min(p.vy, 4.5); p.x += p.vx; p.y += p.vy; p.a += p.s; g.save(); g.globalAlpha = Math.max(0, Math.min(1, 4.2 - age)); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2); g.restore(); }
+    if (age < 4.2) requestAnimationFrame(f); else g.clearRect(0, 0, r.width, r.height);
+  }; requestAnimationFrame(f);
+}
+lobby();
+
+/* ---------- Clip picker: a little drawn film, dawn to night ---------- */
+const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k)), rgb = (c) => `rgb(${c})`;
+const SKY = [[0, [250, 176, 130], [255, 224, 170]], [15, [116, 190, 245], [214, 238, 252]], [38, [116, 190, 245], [214, 238, 252]], [48, [236, 110, 92], [250, 190, 110]], [60, [38, 24, 82], [92, 58, 140]]];
+function sky(t) { const j = Math.max(1, SKY.findIndex(([s]) => s >= t)), [a, a1, a2] = SKY[j - 1], [b, b1, b2] = SKY[j], k = (t - a) / (b - a); return [mix(a1, b1, k), mix(a2, b2, k)]; }
+function draw(el, t) {
+  if (!el.firstChild) el.innerHTML = '<div class="sky"></div><div class="sun"></div><div class="hill"></div><div class="cat">🐈</div>';
+  const [s, u, h, c] = el.children, [a, b] = sky(t), k = t / 60;
+  s.style.background = `linear-gradient(${rgb(a)}, ${rgb(b)})`;
+  u.style.left = 6 + k * 88 + "%"; u.style.top = 78 - Math.sin(Math.min(1, k * 1.08) * Math.PI) * 58 + "%"; u.style.background = t > 50 ? "#ffcf9a" : "#ffdf5e";
+  h.style.background = rgb(mix([86, 170, 92], [40, 52, 88], Math.max(0, (t - 40) / 20)));
+  c.style.left = -8 + k * 116 + "%"; c.style.bottom = 20 + Math.abs(Math.sin(t * 2.1)) * 5 - Math.abs(k - .5) * 14 + "%";
+}
+const frames = $("frames"), scene = $("scene"), from = $("from"), to = $("to");
+for (let i = 0; i < 10; i++) { const d = document.createElement("div"); d.className = "scene"; frames.append(d); draw(d, i * 6 + 3); }
+scene.insertAdjacentHTML("afterend", ""); draw(scene, 18); scene.insertAdjacentHTML("beforeend", '<span class="time"></span>');
+const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+let now = 18, last = 0, seen = false;
+function trim(moved) {
+  let a = +from.value, b = +to.value;
+  if (b - a < 3) { if (moved === from) { a = Math.max(0, b - 3); from.value = a; if (b - a < 3) { b = a + 3; to.value = b; } } else { b = Math.min(60, a + 3); to.value = b; if (b - a < 3) { a = b - 3; from.value = a; } } }
+  const p = (v) => v / 60 * 100 + "%";
+  $("shadeA").style.cssText = `left:0;width:${p(a)}`; $("shadeB").style.cssText = `left:${p(b)};right:0`; $("sel").style.cssText = `left:${p(a)};width:${p(b - a)}`;
+  $("cliptext").textContent = `${clock(a)} – ${clock(b)}, ${(b - a).toLocaleString("tr-TR")} saniyelik klip`;
+  if (moved) now = moved === from ? a : Math.max(a, b - 1.5);
+}
+from.addEventListener("input", () => trim(from)); to.addEventListener("input", () => trim(to)); trim();
+function roll(t) {
+  if (!seen) return;
+  const a = +from.value, b = +to.value, dt = Math.min(.1, (t - last) / 1000); last = t;
+  if (!calm) now += dt * 3; if (now >= b || now < a) now = a;
+  draw(scene, now); scene.lastChild.textContent = clock(now); $("head").style.left = now / 60 * 100 + "%";
+  requestAnimationFrame(roll);
+}
+new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was) { last = performance.now(); requestAnimationFrame(roll); } }).observe(scene);
+})();
+</script>
 </body>
 </html>
