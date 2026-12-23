@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Night · Arkadaşlarla canlı bilgi yarışması</title>
+<meta name="description" content="Herkes kendi ekranından katılır, soru herkese aynı anda gelir, hızlı ve doğru cevap daha çok puan getirir.">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://ardattoprak.github.io/quiz-night/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://ardattoprak.github.io/quiz-night/">
+<meta property="og:title" content="Quiz Night · Arkadaşlarla canlı bilgi yarışması">
+<meta property="og:description" content="Herkes kendi ekranından katılır, soru herkese aynı anda gelir, hızlı ve doğru cevap daha çok puan getirir.">
+<meta property="og:image" content="https://ardattoprak.github.io/quiz-night/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='6' y='6' width='88' height='88' rx='24' fill='%23f4c430'/><rect x='22' y='22' width='56' height='56' rx='12' fill='%236b3fa0'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Caveat+Brush&family=Nunito:wght@400;700;800&family=Permanent+Marker&display=swap">
+<style>
+:root {
+  --ink: #1e1426; --soft: #5d5368; --paper: #fff; --wash: #f6f3f9; --line: #e4dcec;
+  --door: #6b3fa0; --door-deep: #46236c; --frame: #f4c430; --frame-dark: #c99a14;
+  --red: #e4312b; --yellow: #f4c430; --blue: #2e76d2; --green: #2f9e44;
+  --marker: "Permanent Marker", "Caveat Brush", cursive;
+  --narrow: "Barlow Condensed", "Arial Narrow", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.6 Nunito, system-ui, sans-serif; overflow-x: clip; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--door); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h2 { font: 700 clamp(34px, 5vw, 54px)/1.05 var(--narrow); }
+h3 { font: 700 25px/1.2 var(--narrow); }
+p { margin: 0; max-width: 62ch; }
+.lead { color: var(--soft); font-size: 20px; margin-top: 14px; }
+
+/* The game's own marker title, a coloured dot between the letters. */
+.dotted { font: 400 clamp(50px, 6.3vw, 90px)/1.02 var(--marker); display: flex; flex-direction: column; }
+.dotted span { display: flex; align-items: center; gap: .1em; }
+.dotted i { width: .1em; height: .1em; border-radius: 50%; background: var(--c); }
+
+.hero { padding: 56px 0 72px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
+.hero small { font: 700 21px/1 var(--narrow); color: var(--soft); display: block; margin-bottom: 12px; }
+.hero p { font-size: 20px; margin-top: 22px; }
+.go { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; margin-top: 28px; }
+.btn { display: inline-block; font: 700 23px/1 var(--narrow); color: var(--ink); background: var(--frame); padding: 17px 26px; border-radius: 14px; text-decoration: none; box-shadow: 0 4px 0 var(--frame-dark); transition: transform .12s, box-shadow .12s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--frame-dark); }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--frame-dark); }
+
+/* The yellow picture frame from the game's panels. */
+.framed { border: 9px solid var(--frame); outline: 2px solid var(--frame-dark); border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 22px 44px -22px rgb(70 35 108 / .45); }
+.phone { border: 7px solid var(--ink); border-radius: 30px; overflow: hidden; background: #fff; box-shadow: 0 18px 34px -18px rgb(30 20 38 / .5); }
+.stage { position: relative; padding: 0 0 46px 0; }
+.stage .phone { position: absolute; width: 26%; left: -4%; bottom: 0; }
+
+section { padding: 84px 0; }
+.player { background: var(--wash); }
+.steps { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; }
+.steps b { display: block; font: 700 23px/1.15 var(--narrow); margin-top: 18px; }
+.steps span { color: var(--soft); font-size: 16px; line-height: 1.45; display: block; margin-top: 4px; }
+
+.pair { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: center; }
+.pair.flip { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.pair p { margin-top: 14px; }
+
+.host .framed { margin-top: 40px; }
+.points { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; margin: 36px 0 0; }
+.points div { border-top: 5px solid var(--c); padding-top: 14px; }
+.points dt { font: 700 24px/1.15 var(--narrow); }
+.points dd { margin: 6px 0 0; color: var(--soft); font-size: 17px; line-height: 1.5; }
+.host .pair { margin-top: 84px; }
+.host .pair .framed { margin-top: 0; }
+
+.end { background: var(--door-deep); color: #fff7e6; text-align: center; }
+.end p { margin: 14px auto 28px; }
+footer { padding: 30px 0 44px; color: var(--soft); font-size: 15px; }
+footer p + p { margin-top: 6px; }
+
+@media (max-width: 900px) {
+  body { font-size: 17px; }
+  .hero, .pair, .pair.flip { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .hero { padding: 36px 0 56px; }
+  .dotted { font-size: clamp(48px, 16vw, 92px); }
+  .stage .phone { left: -2%; }
+  section { padding: 60px 0; }
+  .points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pair.flip .text { order: -1; }
+  .host .pair { margin-top: 60px; }
+  /* Five phones do not fit side by side: swipe through them. */
+  .steps { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -20px; padding: 0 20px 18px; }
+  .steps li { flex: 0 0 min(230px, 62vw); scroll-snap-align: center; }
+}
+@media (max-width: 480px) { .points { grid-template-columns: minmax(0, 1fr); gap: 22px; } .framed { border-width: 6px; border-radius: 16px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="hero wrap">
+  <div>
+    <small lang="en">The one with the</small>
+    <h1 class="dotted" aria-label="Quiz Night" lang="en">
+      <span aria-hidden="true">Q<i style="--c:var(--red)"></i>U<i style="--c:var(--yellow)"></i>I<i style="--c:var(--blue)"></i>Z</span>
+      <span aria-hidden="true">N<i style="--c:var(--red)"></i>I<i style="--c:var(--yellow)"></i>G<i style="--c:var(--blue)"></i>H<i style="--c:var(--red)"></i>T</span>
+    </h1>
+    <p>Arkadaşlarınla canlı bilgi yarışması. Herkes kendi ekranından katılır, soru herkese aynı anda gelir, hızlı ve doğru cevap daha çok puan getirir.</p>
+    <div class="go">
+      <a class="btn" href="https://friends-quiz-night-sepia.vercel.app">PIN'im var, oyuna gir</a>
+      <a href="#sunucu">Sunucu ekranını gör</a>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="framed"><img src="img/desk-podium.jpg" width="1920" height="1200" alt="Bilgisayarda podyum ekranı: Mert birinci, Can ikinci, Zeynep üçüncü, konfeti yağıyor"></div>
+    <div class="phone"><img src="img/phone-question.jpg" width="780" height="1688" alt="Telefonda soru ekranı: dört renkli şık ve geri sayan süre"></div>
+  </div>
+</header>
+
+<section class="player">
+  <div class="wrap">
+    <h2>Oyuncular linke girer, PIN'i yazar, oynar</h2>
+    <p class="lead">Uygulama indirmek ya da hesap açmak yok. Telefondan da bilgisayardan da katılabilirsin.</p>
+    <ol class="steps" tabindex="0" aria-label="Oyuncu adımları">
+      <li><div class="phone"><img loading="lazy" src="img/phone-pin.jpg" width="780" height="1688" alt="PIN giriş ekranı"></div><b>PIN'i yaz</b><span>Sunucu 6 haneli PIN'i paylaşır.</span></li>
+      <li><div class="phone"><img loading="lazy" src="img/phone-join.jpg" width="780" height="1688" alt="Takma ad ve avatar seçme ekranı"></div><b>Avatarını seç</b><span>İstersen kendi fotoğrafını ekle.</span></li>
+      <li><div class="phone"><img loading="lazy" src="img/phone-question.jpg" width="780" height="1688" alt="Soru ve dört şık"></div><b>Süre bitmeden cevapla</b><span>Son 5 saniyede şıklar titremeye başlar.</span></li>
+      <li><div class="phone"><img loading="lazy" src="img/phone-correct.jpg" width="780" height="1688" alt="Doğru cevap ekranı, 983 puan"></div><b>Puanını gör</b><span>Ne kadar hızlıysan o kadar çok: en fazla 1000.</span></li>
+      <li><div class="phone"><img loading="lazy" src="img/phone-board.jpg" width="780" height="1688" alt="Sıralama ekranı, yükselen ve düşen oyuncular"></div><b>Sıralamada yüksel</b><span>Kim çıktı, kim düştü, her soruda görünür.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="wrap pair">
+    <div class="framed"><img loading="lazy" src="img/desk-question.jpg" width="1920" height="1200" alt="Bilgisayarda görselli soru: turuncu kanepe resmi ve dört şık"></div>
+    <div class="text">
+      <h2>Görselli, videolu sorular</h2>
+      <p>Soru düz yazı, bir resim, kendi videon ya da bir YouTube klibi olabilir. Klip herkeste aynı anda başlar, bitince şıklar açılır.</p>
+      <p>Şıklar Türkçe ve İngilizce birlikte görünür. Her oyuncu hangisinin üstte duracağını kendi seçer.</p>
+    </div>
+  </div>
+</section>
+
+<section class="host" id="sunucu" style="padding-top:0">
+  <div class="wrap">
+    <h2>Sunucu bütün geceyi tek ekrandan yönetir</h2>
+    <p class="lead">Soruları önceden hazırlar, oyunu açar, PIN'i ya da QR kodu paylaşır. Gerisi bu ekranda.</p>
+    <div class="framed"><img loading="lazy" src="img/admin-live.jpg" width="2160" height="1350" alt="Sunucu konsolu: soru, şıklara gelen oylar, cevaplayan oyuncular ve sıralama"></div>
+    <dl class="points">
+      <div style="--c:var(--red)"><dt>Cevaplar canlı akar</dt><dd>Kim cevapladı, hangi şık kaç oy aldı, anında görürsün.</dd></div>
+      <div style="--c:var(--blue)"><dt>Geri alabilirsin</dt><dd>Yanlış düğmeye bastıysan bir adım geri dön, puanlar da geri alınır.</dd></div>
+      <div style="--c:var(--yellow)"><dt>Otomatik mod</dt><dd>Aç, arkana yaslan. Oyun podyuma kadar kendi ilerler.</dd></div>
+      <div style="--c:var(--green)"><dt>Kanıt sahnesi</dt><dd>Cevaptan sonra sahneyi herkese birlikte izlet.</dd></div>
+    </dl>
+    <div class="pair flip">
+      <div class="text">
+        <h2>Klibi izlerken seçersin</h2>
+        <p>YouTube linkini yapıştır, video oynarken "Buradan başlasın" ve "Burada bitsin" düğmelerine bas. Sarı uçları sürükleyerek ince ayar yap.</p>
+        <p>Sorular sürükle bırak ile sıralanır, set tek dosya olarak yedeklenir.</p>
+      </div>
+      <div class="framed"><img loading="lazy" src="img/admin-clip.jpg" width="1596" height="652" alt="Klip seçici: başlangıç ve bitiş düğmeleri, sürüklenebilen sarı uçlar, hazır klip süreleri"></div>
+    </div>
+  </div>
+</section>
+
+<section class="end">
+  <div class="wrap">
+    <h2>PIN elindeyse yerin hazır</h2>
+    <p>Takma adını yaz, avatarını seç, ilk soruyu bekle.</p>
+    <a class="btn" href="https://friends-quiz-night-sepia.vercel.app">Oyuna gir</a>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p>Geliştirici: <a href="https://ardattoprak.github.io/">Arda Toprak</a></p>
+  <p>Hayran yapımı, ticari olmayan bir projedir; herhangi bir dizi ya da yapım şirketiyle bağlantısı yoktur. Görüntülerdeki isimler ve sorular örnektir.</p>
+</footer>
+</body>
+</html>
