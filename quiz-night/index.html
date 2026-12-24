@@ -45,9 +45,6 @@ h3 { font: 800 28px/1.15 var(--head); }
 .btn { font: 800 22px/1 var(--head); min-height: 50px; padding: 0 22px; border-radius: 14px; background: var(--lamp); color: var(--ink); box-shadow: 0 4px 0 var(--lamp-dark); text-transform: uppercase; transition: transform .12s, box-shadow .12s; position: relative; overflow: hidden; white-space: nowrap; }
 .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 var(--lamp-dark); } .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--lamp-dark); }
 .btn:disabled { background: #6a4a92; color: #d9c9ee; box-shadow: 0 4px 0 #311a52; }
-.pin label { font: 700 20px/1.2 var(--head); } .pin > div { display: flex; gap: 8px; } .pin .btn { flex: none; } .pin small { font-size: 15px; font-weight: 600; min-height: 0; display: block; }
-.pin input { width: 0; flex: 1 1 130px; min-height: 50px; border: 0; border-radius: 14px; background: #fff; color: var(--ink); font: 800 28px/1 var(--head); letter-spacing: .14em; padding: 0 6px 0 16px; font-variant-numeric: tabular-nums; }
-.pin input::placeholder { color: #a99bc6; opacity: 1; }
 
 /* ---------- Night: the building ---------- */
 .night { position: relative; background: linear-gradient(var(--night), var(--dusk) 78%); isolation: isolate; overflow: clip; }
@@ -56,7 +53,7 @@ h3 { font: 800 28px/1.15 var(--head); }
 .moon { position: absolute; top: 84px; left: calc(50% - 816px); width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle at 32% 36%, #ffeeb8 0 11%, transparent 11.6%), radial-gradient(circle at 64% 60%, #ffeeb8 0 15%, transparent 15.6%), radial-gradient(circle at 60% 24%, #ffeeb8 0 7%, transparent 7.6%), #fff8de; box-shadow: 0 0 0 34px #ffffff0d, 0 0 0 78px #ffffff08; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-top: 18px; }
 .top nav { display: flex; gap: 26px; font: 700 21px/1 var(--head); } .top nav a { color: #fff; text-decoration: none; padding: 14px 0; } .top nav a:hover { color: var(--lamp); }
-.top .pin { display: grid; grid-template-columns: auto 290px; align-items: center; column-gap: 16px; } .top .pin small { grid-column: 2; }
+
 .stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 326px; column-gap: 46px; align-items: end; padding-top: 6px; }
 .confetti { position: absolute; inset: -60px 0 0; width: 100%; height: calc(100% + 60px); pointer-events: none; z-index: 9; }
 
@@ -152,7 +149,7 @@ h3 { font: 800 28px/1.15 var(--head); }
 
 /* ---------- Day: the real thing ---------- */
 .real { background: var(--day); color: var(--ink); padding: clamp(64px, 8vw, 116px) 0 0; } .real h2 { margin-bottom: 44px; } .shots { display: grid; grid-template-columns: minmax(0, 3.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 34px; align-items: end; } .shots figcaption { margin-top: 26px; font: 700 21px/1.25 var(--head); min-height: 2.5em; } .laptop { position: relative; } .laptop img { border: 14px solid #160c30; border-radius: 20px 20px 0 0; background: #160c30; } .laptop div::after { content: ""; display: block; height: 20px; margin: 0 -26px; border-radius: 3px 3px 20px 20px; background: linear-gradient(#cbd3e6 0 6px, #93a0bf 6px); } .ph img { border: 8px solid #160c30; border-radius: 30px; }
-.end { background: var(--day); color: var(--ink); position: relative; isolation: isolate; overflow: clip; } .end > .wrap { padding: clamp(70px, 9vw, 130px) 0 330px; display: grid; grid-template-columns: 1fr minmax(0, 470px); gap: 30px 60px; align-items: center; } .end h2 { font-size: clamp(51px, 8.0vw, 101px); } .end .pin { display: grid; gap: 10px; } .end .pin > div { position: relative; } .end .pin label { padding-right: 190px; } .end .pin input { min-height: 68px; font-size: 39px; flex-basis: 200px; } .end .pin .btn { min-height: 68px; font-size: 25px; box-shadow: 0 4px 0 #0d0722; background: var(--ink); color: #fff; } .end .pin .btn:hover { box-shadow: 0 6px 0 #0d0722; }
+.end { background: var(--day); color: var(--ink); position: relative; isolation: isolate; overflow: clip; } .end > .wrap { padding: clamp(70px, 9vw, 130px) 0 330px; display: grid; grid-template-columns: 1fr minmax(0, 470px); gap: 30px 60px; align-items: center; } .end h2 { font-size: clamp(51px, 8.0vw, 101px); } .again { position: relative; display: grid; } .again .btn { display: grid; place-items: center; min-height: 68px; font-size: 25px; text-decoration: none; box-shadow: 0 4px 0 #0d0722; background: var(--ink); color: #fff; } .again .btn:hover { box-shadow: 0 6px 0 #0d0722; }
 .end .city { inset: auto 0 0; height: 360px; } .end .city svg { bottom: 0; height: 360px; } footer { background: var(--ink); color: #d8ccf5; padding: 30px 0 40px; font-size: 16px; } footer .wrap { display: grid; grid-template-columns: auto minmax(0, 62ch); justify-content: space-between; gap: 12px 40px; } footer a { color: #fff; }
 
 .alt { display: none; }
@@ -161,16 +158,16 @@ h3 { font: 800 28px/1.15 var(--head); }
 @media (max-width: 1360px) { .remote { background: radial-gradient(circle at 13% 30px, var(--red) 0 7px, transparent 8px), radial-gradient(circle at 56% 20px, var(--lamp) 0 6px, transparent 7px), radial-gradient(circle at 90% 44px, var(--blue) 0 8px, transparent 9px), #fff; } }
 @media (max-width: 1120px) { .stage { grid-template-columns: minmax(0, 1fr) 296px; column-gap: 28px; } .facade { padding: 20px 18px 0; gap: 14px; } .top nav { gap: 18px; } .lead { font-size: 33px; } .auto small, .pitch br { display: none; } .ctl { grid-template-columns: auto minmax(0, 1fr); gap: 8px; } .auto { font-size: 17px; gap: 7px; } .auto span { max-width: 4.6em; } .next { font-size: 16.5px; padding: 0 3px; text-transform: none; } .call { font-size: 48px; } .bush { display: none; } .center .win { width: 170px; } .vote { font-size: 17px; padding: 5px 9px; } .remote .wrap { column-gap: 40px; } }
 @media (max-width: 900px) {
-  .wrap { width: min(620px, 100% - 32px); } .top { padding-top: 14px; } .top nav { display: none; } .top .pin { width: 100%; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; } .top .pin label { max-width: 4.6em; }
-  .moon { display: none; } .top .pin input { font-size: 24px; letter-spacing: .1em; padding: 0 4px 0 12px; } .stage { display: flex; flex-direction: column; align-items: stretch; } .sign { font-size: min(15.4vw, 92px); flex-direction: row; gap: .46em; font-size: min(8.9vw, 60px); padding-top: 34px; } .sign i { text-shadow: 1px 1px 0 #8f62c9, 2px 2px 0 #6b3fa0, 3px 3px 0 #55307f; } .rig { height: 26px; } .facade::before { height: 14px; top: -9px; left: -5px; right: -5px; }
+  .wrap { width: min(620px, 100% - 32px); } .top { padding-top: 14px; } .top nav { display: none; }
+  .moon { display: none; } .stage { display: flex; flex-direction: column; align-items: stretch; } .sign { font-size: min(15.4vw, 92px); flex-direction: row; gap: .46em; font-size: min(8.9vw, 60px); padding-top: 34px; } .sign i { text-shadow: 1px 1px 0 #8f62c9, 2px 2px 0 #6b3fa0, 3px 3px 0 #55307f; } .rig { height: 26px; } .facade::before { height: 14px; top: -9px; left: -5px; right: -5px; }
   .facade { margin: 0 -6px; padding: 14px 12px 16px; gap: 14px 7px; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-areas: "host host host host host" "zeynep ege me mert defne"; } .center { display: contents; } .center .res { width: 94%; } .ctl { padding: 9px 10px 12px; } .auto { font-size: 18px; } .auto span { max-width: none; } .next { font-size: 18px; padding: 0 4px; } .center .win, .win { width: auto; } .me { grid-area: me; } .lampost, .bush, .deco { display: none; }
   .pane { min-height: 0; aspect-ratio: 1 / 1.12; border-width: 4px 4px 6px; } .lid { width: 38px; height: 21px; font-size: 16px; } .lid svg { width: 12px; height: 12px; } .plate { display: block; text-align: center; margin: 0 -2px; padding: 4px 1px 5px; font-size: 16px; letter-spacing: -.01em; } .plate b { display: block; } .on .plate b { min-height: 1.1em; } .win.dark .enter { font-size: 41px; } .win .plus { font-size: 18px; padding: 4px 6px; }
   .host { border-width: 6px; } .show { height: 180px; padding: 9px 12px; gap: 8px; } .show .ring { width: 38px; height: 38px; font-size: 20px; } .show .ask { display: none; } .show .art { display: none; } .show .count { font-size: 87px; } .show .mid { gap: 6px; } .show .big + .board { margin-top: 7px; } .show .board li { font-size: 17px; } .show .face { width: 24px; height: 24px; } .show .podium .face { width: 40px; height: 40px; } .show .podium { font-size: 16px; } .show .podium u { font-size: 23px; padding-top: 7px; height: calc(var(--h) * .5px); } .show h3 { font-size: 22px; } .show .podium p { display: none; }
   .you { margin: 22px 0 0; } .pick { max-width: 330px; } .alt { display: flex !important; margin-top: 16px; } .words { margin-bottom: 20px; } .words { min-height: 0; margin-bottom: 16px; } .call { font-size: 42px; transform: rotate(-2deg); } .sub { display: block; margin-top: 8px; font-size: 16px; } .arrow { right: 2px; bottom: -34px; width: 58px; } .on .words { display: none; } .halo { border-radius: 32px; } .stage:not(.on) .host { display: none; } .stage:not(.on) .facade { grid-template-areas: "zeynep ege me mert defne"; } .stage:not(.on) .bar { display: none; } .stage:not(.on) .phone { height: auto; } .phone { height: 462px; border-width: 5px; border-radius: 26px; box-shadow: 0 0 0 2px #7a5cc2; } .bar { padding: 7px 12px; } .screen { padding: 11px; gap: 10px; } .screen { position: relative; } .screen .meta { position: absolute; z-index: 1; inset: 19px 21px auto; } .screen .meta .ring { background: radial-gradient(circle, var(--screen-2) 56%, transparent 58%), conic-gradient(var(--lamp) calc(var(--p, 1) * 360deg), #5b4199 0); } .screen .meta span:first-child { align-self: flex-start; font-size: 18px; } .screen .art { flex: 1 1 0; height: auto; } .tile { min-height: 53px; } .tiles { gap: 7px; } .verdict { padding: 9px; } .verdict strong { font-size: 31px; } .verdict span { font-size: 24px; line-height: 1; } .on .you { margin-top: 10px; } .on .facade { padding-bottom: 12px; } .on.self .ctl { display: none; } .street { height: auto; padding-bottom: 18px; margin-top: 24px; } .city .far, .city .near { bottom: 90px; }
-  .remote .wrap, .clip .wrap, .end > .wrap { grid-template-columns: minmax(0, 1fr); } .remote header { display: block; margin-bottom: 26px; } .remote header p { margin-top: 12px; } .keys { margin: 26px 0 96px; padding: 20px 0 30px; } .remote .tvset { margin-top: 74px; } .tvset .kitty { width: 100px; } .viewer { margin-top: 76px; } .viewer .kitty { width: 128px; } .end .kitty { width: 128px; } .end .pin label { padding-right: 140px; } .keys::before { width: 92px; } .key { grid-template-columns: 92px 1fr; column-gap: 16px; } .key i { width: 64px; height: 64px; } .tv { border-width: 9px; border-radius: 16px; aspect-ratio: 4 / 3; } .reel { gap: 10px; } .reel .board li { font-size: 18px; } .reel h3 { font-size: clamp(20px, 6.2vw, 30px); } .flow { grid-template-columns: 1fr; gap: 5px; } .flow li { padding: 6px; font-size: 18px; } .teams { gap: 10px; } .teams > div { padding: 11px; font-size: 18px; } .remote::after { height: 60px; }
+  .remote .wrap, .clip .wrap, .end > .wrap { grid-template-columns: minmax(0, 1fr); } .remote header { display: block; margin-bottom: 26px; } .remote header p { margin-top: 12px; } .keys { margin: 26px 0 96px; padding: 20px 0 30px; } .remote .tvset { margin-top: 74px; } .tvset .kitty { width: 100px; } .viewer { margin-top: 76px; } .viewer .kitty { width: 128px; } .end .kitty { width: 128px; } .keys::before { width: 92px; } .key { grid-template-columns: 92px 1fr; column-gap: 16px; } .key i { width: 64px; height: 64px; } .tv { border-width: 9px; border-radius: 16px; aspect-ratio: 4 / 3; } .reel { gap: 10px; } .reel .board li { font-size: 18px; } .reel h3 { font-size: clamp(20px, 6.2vw, 30px); } .flow { grid-template-columns: 1fr; gap: 5px; } .flow li { padding: 6px; font-size: 18px; } .teams { gap: 10px; } .teams > div { padding: 11px; font-size: 18px; } .remote::after { height: 60px; }
   .track { height: 104px; } .shots { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .laptop { grid-column: 1 / -1; padding: 0 12px; } .laptop img { border-width: 8px; border-radius: 12px 12px 0 0; } .laptop div::after { height: 13px; margin: 0 -12px; } .laptop figcaption { min-height: 0; margin-top: 16px; } .shots figcaption { margin-top: 14px; font-size: 20px; } .end > .wrap { padding-bottom: 250px; } .end .city, .end .city svg { height: 260px; } footer .wrap { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 370px) { .top .pin { grid-template-columns: 1fr; row-gap: 6px; } .top .pin label { max-width: none; } .top .pin small { grid-column: 1; } .sub { padding-right: 64px; } .auto span { max-width: 4.6em; } .auto { font-size: 17px; } }
+@media (max-width: 370px) { .sub { padding-right: 64px; } .auto span { max-width: 4.6em; } .auto { font-size: 17px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } .flow li::before { transform: none; } }
 </style>
 </head>
@@ -180,11 +177,6 @@ h3 { font: 800 28px/1.15 var(--head); }
   <div class="city" id="city" aria-hidden="true"><div class="moon"></div></div>
   <div class="wrap top">
     <nav aria-label="Sayfa"><a href="#dene">Dene</a><a href="#kumanda">Kumanda</a><a href="#klip">Klip</a><a href="#ekranlar">Ekranlar</a></nav>
-    <form class="pin" novalidate>
-      <label for="pin1">PIN'in var mı?</label>
-      <div><input id="pin1" name="pin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" aria-describedby="msg1"><button class="btn">Oyuna gir</button></div>
-      <small id="msg1" role="status"></small>
-    </form>
   </div>
 
   <div class="wrap stage" id="tur">
@@ -264,12 +256,8 @@ h3 { font: 800 28px/1.15 var(--head); }
 
 <div class="end">
   <div class="wrap">
-    <h2>Yerin hazır, PIN'ini yaz</h2>
-    <form class="pin" novalidate>
-      <label for="pin2">Oyunu açan arkadaşının verdiği 6 haneli PIN</label>
-      <div><svg class="kitty" viewBox="0 0 200 92" aria-hidden="true"><path d="M20 88c-4-40 34-58 84-58s80 24 78 58z" fill="#0f0729"/><path d="m22 58 0-30 17 11h18l17-11-1 30q-4 24-25 26-22-2-26-26z" fill="#0f0729"/><path d="M34 60q5 5 10 0M54 60q5 5 10 0" fill="none" stroke="#ffd04a" stroke-width="3" stroke-linecap="round"/><path d="M180 82c-20 8-90 4-116 2" fill="none" stroke="#24154f" stroke-width="10" stroke-linecap="round"/></svg><input id="pin2" name="pin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" aria-describedby="msg2"><button class="btn">Oyuna gir</button></div>
-      <small id="msg2" role="status"></small>
-    </form>
+    <h2>Bir tur daha?</h2>
+    <p class="again"><svg class="kitty" viewBox="0 0 200 92" aria-hidden="true"><path d="M20 88c-4-40 34-58 84-58s80 24 78 58z" fill="#0f0729"/><path d="m22 58 0-30 17 11h18l17-11-1 30q-4 24-25 26-22-2-26-26z" fill="#0f0729"/><path d="M34 60q5 5 10 0M54 60q5 5 10 0" fill="none" stroke="#ffd04a" stroke-width="3" stroke-linecap="round"/><path d="M180 82c-20 8-90 4-116 2" fill="none" stroke="#24154f" stroke-width="10" stroke-linecap="round"/></svg><a class="btn" href="#dene">Baştan oyna</a></p>
   </div>
   <div class="city" id="town" aria-hidden="true"></div>
 </div>
@@ -282,7 +270,6 @@ h3 { font: 800 28px/1.15 var(--head); }
 (() => {
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const GAME = "https://friends-quiz-night-sepia.vercel.app/play/";
 
 /* ---------- Drawn cast: one head-and-shoulders recipe, ten animals ---------- */
 const INK = "#1e1426";
@@ -333,17 +320,6 @@ function skyline(seed, H, wall, lit, lo, hi, chance) {
   $("town").innerHTML = skyline(5, 360, "#7fc3f2", "#a6dcff", 170, 330, .5) + skyline(41, 360, "#6b3fa0", "#8f62c9", 70, 210, .6);
 }
 for (const w of document.querySelectorAll(".sign span")) w.innerHTML = [...w.textContent].map((l, i) => { const t = `--d:${(Math.random() * .9).toFixed(2)}s;--p:${(Math.random() * .4).toFixed(2)}s`; return `${i ? `<u style="--c:${["#ff5148", "#f4c430", "#4f9bf5"][(i - 1) % 3]};${t}"></u>` : ""}<i data-l="${l}" style="${t}">${l}</i>`; }).join("");
-
-/* PIN forms: straight into the real game. */
-for (const f of document.querySelectorAll(".pin")) {
-  const input = f.elements.pin, msg = f.querySelector("small");
-  input.addEventListener("input", () => { input.value = input.value.replace(/\D/g, ""); msg.textContent = ""; });
-  f.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (input.value.length === 6) location.href = GAME + input.value;
-    else { msg.textContent = "PIN 6 rakamdan oluşur. Sunucudan iste."; input.focus(); }
-  });
-}
 
 /* ---------- The playable round ---------- */
 const SHAPES = ['<path d="M10 2 19 18H1z"/>', '<path d="m10 1 9 9-9 9-9-9z"/>', '<circle cx="10" cy="10" r="8.5"/>', '<path d="M2 2h16v16H2z"/>'].map((p) => `<svg viewBox="0 0 20 20" aria-hidden="true">${p}</svg>`);
